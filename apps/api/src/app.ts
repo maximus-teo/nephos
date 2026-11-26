@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { skyRoute } from './routes/sky.js';
 import { eventsRoute } from './routes/events.js';
 
@@ -8,7 +8,7 @@ export function buildApp(): FastifyInstance {
   skyRoute(app);
   eventsRoute(app);
 
-  app.setErrorHandler((err, _req, reply) => {
+  app.setErrorHandler((err: FastifyError, _req, reply) => {
     err.log?.(err);
     reply.status(err.statusCode ?? 500).send({ error: err.message });
   });
