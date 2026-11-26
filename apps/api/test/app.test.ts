@@ -1,0 +1,65 @@
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+
+vi.mock('../src/lib/providers/openmeteo.js', () => ({
+  getOpenMeteoDaily: vi.fn(async () => {
+    throw new Error('openmeteo down');
+  }),
+  getAirQuality: vi.fn(async () => 42),
+}));
+
+import { buildApp } from '../src/app';
+
+describe('API', () => {
+  let app: ReturnType<typeof buildApp>;
+
+  beforeAll(async () => {
+    app = buildApp();
+    await app.ready();
+  });
+  afterAll(async () => app.close());
+
+  it('GET /events returns engine events + sunset array; keyless → null scores, 200', async () => {
+    delete process.env.SUNSETHUE_API_KEY;
+    const res = await app.inject({ method: 'GET', url: '/events?lat=52.23&lon=21&days=7' });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(Array.isArray(body.events)).toBe(true);
+    for (const e of body.events) {
+      expect(typeof e.at).toBe('string');
+      expect(new Date(e.at).toString()).not.toBe('Invalid Date');
+    }
+    expect(body.sunset).toHaveLength(7);
+    for (const s of body.sunset) expect(s.sunsetScore).toBeNull();
+    expect(body.sunsetHueConfigured).toBe(false);
+  });
+
+  it('GET /events rejects lat=99, lon=abc, days=999, days=x with 400', async () => {
+    for (const url of [
+      '/events?lat=99&lon=21',
+      '/events?lat=52&lon=abc',
+      '/events?lat=52&lon=21&days=999',
+      '/events?lat=52&lon=21&days=x',
+    ]) {
+      const res = await app.inject({ method: 'GET', url });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error).toBeTruthy();
+    }
+  });
+
+  it('GET /events: days=31 → 400, days=30 → 200, days=90 boundary → 200', async () => {
+    expect((await app.inject({ url: '/events?lat=52&lon=21&days=31' })).statusCode).toBe(400);
+    expect((await app.inject({ url: '/events?lat=52&lon=21&days=30' })).statusCode).toBe(200);
+    expect((await app.inject({ url: '/events?lat=90&lon=180' })).statusCode).toBe(200);
+  });
+
+  it('GET /sky returns 502 JSON when a provider fails (mocked openmeteo down)', async () => {
+    const res = await app.inject({ method: 'GET', url: '/sky?lat=52.23&lon=21' });
+    expect(res.statusCode).toBe(502);
+    expect(res.json().error).toBeTruthy();
+  });
+
+  it('GET /sky rejects bad params with 400', async () => {
+    const res = await app.inject({ method: 'GET', url: '/sky?lat=999&lon=21' });
+    expect(res.statusCode).toBe(400);
+  });
+});
