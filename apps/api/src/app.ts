@@ -8,9 +8,10 @@ export function buildApp(): FastifyInstance {
   skyRoute(app);
   eventsRoute(app);
 
-  app.setErrorHandler((err: FastifyError, _req, reply) => {
-    err.log?.(err);
-    reply.status(err.statusCode ?? 500).send({ error: err.message });
+  app.setErrorHandler((err: FastifyError, req, reply) => {
+    req.log.error(err);
+    const status = Number.isInteger(err.statusCode) && err.statusCode >= 400 ? err.statusCode : 500;
+    reply.status(status).send({ error: err.message });
   });
 
   app.setNotFoundHandler((_req, reply) => {
