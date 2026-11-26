@@ -1,0 +1,22 @@
+{
+  "name": "@nephos/api",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p ."
+  },
+  "dependencies": {
+    "@nephos/engine": "workspace:*",
+    "dotenv": "^16.4.5",
+    "fastify": "^5.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
