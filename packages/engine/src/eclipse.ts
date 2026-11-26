@@ -7,7 +7,6 @@ import {
   Horizon,
   NextGlobalSolarEclipse,
   NextLunarEclipse,
-  NextLocalSolarEclipse,
   Observer,
   SearchGlobalSolarEclipse,
   SearchLunarEclipse,
