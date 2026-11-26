@@ -1,0 +1,64 @@
+export interface SkyResponse {
+  date: string;
+  sunrise: string;
+  sunset: string;
+  tempMaxC: number;
+  tempMinC: number;
+  precipMm: number;
+  timezone: string;
+  aqi: number;
+  sunsetScore: number | null;
+  sunriseScore: number | null;
+  sunsetHueConfigured: boolean;
+}
+
+export interface MoonEventOut {
+  type: string;
+  at: string;
+  distanceKm?: number;
+  supermoon?: boolean;
+  visible?: boolean;
+}
+
+export interface SunsetScoreOut {
+  date: string;
+  sunsetScore: number | null;
+  sunriseScore: number | null;
+  sunsetTime: string | null;
+  sunriseTime: string | null;
+}
+
+export interface EventsResponse {
+  events: MoonEventOut[];
+  sunset: SunsetScoreOut[];
+  sunsetHueConfigured: boolean;
+  generatedAt: string;
+}
+
+export interface GeoLocation {
+  lat: number;
+  lon: number;
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(path);
+  if (!res.ok) {
+    let message = `HTTP ${res.status}`;
+    try {
+      const body = (await res.json()) as { error?: string };
+      if (body.error) message = body.error;
+    } catch {
+      // keep the HTTP status message
+    }
+    throw new Error(message);
+  }
+  return (await res.json()) as T;
+}
+
+export function fetchSky(lat: number, lon: number): Promise<SkyResponse> {
+  return getJson<SkyResponse>(`/api/sky?lat=${lat}&lon=${lon}`);
+}
+
+export function fetchEvents(lat: number, lon: number, days = 30): Promise<EventsResponse> {
+  return getJson<EventsResponse>(`/api/events?lat=${lat}&lon=${lon}&days=${days}`);
+}
