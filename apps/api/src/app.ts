@@ -10,7 +10,8 @@ export function buildApp(): FastifyInstance {
 
   app.setErrorHandler((err: FastifyError, req, reply) => {
     req.log.error(err);
-    const status = Number.isInteger(err.statusCode) && err.statusCode >= 400 ? err.statusCode : 500;
+    const sc = err.statusCode;
+    const status = typeof sc === 'number' && sc >= 400 ? sc : 500;
     reply.status(status).send({ error: err.message });
   });
 
