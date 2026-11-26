@@ -1,7 +1,6 @@
 import {
   AstroTime,
   Body,
-  EclipseKind,
   EquatorFromVector,
   GeoVector,
   Horizon,
