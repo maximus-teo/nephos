@@ -1,6 +1,6 @@
-import { getMoonPhases, type GeoLocation, type MoonEvent } from './moon';
-import { getEclipses, type EclipseEvent } from './eclipse';
-import { isSupermoon } from './supermoon';
+import { getMoonPhases, type GeoLocation, type MoonEvent } from './moon.js';
+import { getEclipses, type EclipseEvent } from './eclipse.js';
+import { isSupermoon } from './supermoon.js';
 
 export type AnyMoonEvent = (MoonEvent & { supermoon?: boolean }) | EclipseEvent;
 

@@ -1,4 +1,4 @@
-import type { MoonEvent } from './moon';
+import type { MoonEvent } from './moon.js';
 
 /**
  * A "supermoon" is a full moon close to perigee. We use a fixed distance

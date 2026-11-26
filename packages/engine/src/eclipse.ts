@@ -12,7 +12,7 @@ import {
   SearchLunarEclipse,
   SearchLocalSolarEclipse,
 } from 'astronomy-engine';
-import type { GeoLocation } from './moon';
+import type { GeoLocation } from './moon.js';
 
 export type EclipseType =
   | 'solar-total'
