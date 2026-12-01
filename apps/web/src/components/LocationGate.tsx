@@ -1,43 +1,48 @@
 import { useEffect, useState } from 'react';
-import type { GeoLocation } from '../api';
+import { fetchGeocode, type GeoLocation, type GeocodeResult } from '../api';
 
 interface Props {
   onLocation: (loc: GeoLocation) => void;
-  /** rendered by App when a location is already set */
-  onRequestChange?: () => void;
+}
+
+type SearchState =
+  | { kind: 'idle' }
+  | { kind: 'searching' }
+  | { kind: 'results'; results: GeocodeResult[] }
+  | { kind: 'error'; message: string };
+
+function label(r: GeocodeResult): string {
+  return [r.name, r.admin1, r.country].filter(Boolean).join(', ');
 }
 
 export function LocationGate({ onLocation }: Props) {
-  const [status, setStatus] = useState<'asking' | 'manual'>('asking');
-  const [lat, setLat] = useState('');
-  const [lon, setLon] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<'asking' | 'search'>('asking');
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
 
   useEffect(() => {
     if (!('geolocation' in navigator)) {
-      setStatus('manual');
+      setStatus('search');
       return;
     }
     navigator.geolocation.getCurrentPosition(
       pos => onLocation({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      () => setStatus('manual'),
+      () => setStatus('search'),
       { timeout: 8000 },
     );
   }, [onLocation]);
 
-  function submit() {
-    const la = Number(lat);
-    const lo = Number(lon);
-    if (!Number.isFinite(la) || la < -90 || la > 90) {
-      setError('Latitude must be a number between -90 and 90.');
-      return;
+  async function doSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q) return;
+    setSearch({ kind: 'searching' });
+    try {
+      const { results } = await fetchGeocode(q);
+      setSearch({ kind: 'results', results });
+    } catch (err) {
+      setSearch({ kind: 'error', message: err instanceof Error ? err.message : 'search failed' });
     }
-    if (!Number.isFinite(lo) || lo < -180 || lo > 180) {
-      setError('Longitude must be a number between -180 and 180.');
-      return;
-    }
-    setError(null);
-    onLocation({ lat: la, lon: lo });
   }
 
   return (
@@ -48,45 +53,41 @@ export function LocationGate({ onLocation }: Props) {
       {status === 'asking' ? (
         <p className="muted">Asking your device for its location…</p>
       ) : (
-        <form
-          className="manual-form"
-          onSubmit={e => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          <p className="muted">
-            Location is unavailable (or you denied it) — enter it manually:
-          </p>
-          <div className="row">
-            <label>
-              Latitude
-              <input
-                type="number"
-                step="any"
-                min="-90"
-                max="90"
-                value={lat}
-                onChange={e => setLat(e.target.value)}
-                placeholder="52.23"
-              />
-            </label>
-            <label>
-              Longitude
-              <input
-                type="number"
-                step="any"
-                min="-180"
-                max="180"
-                value={lon}
-                onChange={e => setLon(e.target.value)}
-                placeholder="21.01"
-              />
-            </label>
-            <button type="submit">Show sky</button>
-          </div>
-          {error && <p className="error">{error}</p>}
-        </form>
+        <div>
+          <p className="muted">Location unavailable — search for your place:</p>
+          <form className="search-form" onSubmit={doSearch}>
+            <input
+              type="text"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="e.g. Toronto, Warsaw, Kobe"
+              aria-label="Place name"
+              autoFocus
+            />
+            <button type="submit" disabled={search.kind === 'searching'}>
+              Search
+            </button>
+          </form>
+
+          {search.kind === 'searching' && <p className="muted">Searching…</p>}
+
+          {search.kind === 'error' && <p className="error">{search.message}</p>}
+
+          {search.kind === 'results' &&
+            (search.results.length === 0 ? (
+              <p className="muted">No place found — try a bigger or more specific name.</p>
+            ) : (
+              <ul className="search-list">
+                {search.results.map((r, i) => (
+                  <li key={`${r.lat},${r.lon},${i}`}>
+                    <button onClick={() => onLocation({ lat: r.lat, lon: r.lon })}>
+                      {label(r)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </div>
       )}
     </div>
   );

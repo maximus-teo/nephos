@@ -40,6 +40,14 @@ export interface GeoLocation {
   lon: number;
 }
 
+export interface GeocodeResult {
+  name: string;
+  admin1: string | null;
+  country: string | null;
+  lat: number;
+  lon: number;
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) {
@@ -61,4 +69,8 @@ export function fetchSky(lat: number, lon: number): Promise<SkyResponse> {
 
 export function fetchEvents(lat: number, lon: number, days = 30): Promise<EventsResponse> {
   return getJson<EventsResponse>(`/api/events?lat=${lat}&lon=${lon}&days=${days}`);
+}
+
+export function fetchGeocode(q: string): Promise<{ results: GeocodeResult[] }> {
+  return getJson<{ results: GeocodeResult[] }>(`/api/geocode?q=${encodeURIComponent(q)}`);
 }
