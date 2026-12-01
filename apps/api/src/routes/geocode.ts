@@ -3,7 +3,8 @@ import { geocode } from '../lib/providers/geocoding.js';
 
 export function geocodeRoute(app: FastifyInstance): void {
   app.get('/geocode', async (req, reply) => {
-    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const query = req.query as Record<string, unknown>;
+    const q = typeof query.q === 'string' ? query.q.trim() : '';
     if (!q) return reply.status(400).send({ error: 'q is required' });
 
     try {
