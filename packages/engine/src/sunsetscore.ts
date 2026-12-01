@@ -3,6 +3,9 @@
  * SunsetHue whitepaper's ray-march, fed by Open-Meteo layered cloud
  * cover + surface humidity + engine-computed golden-hour duration.
  *
+ * The high/mid contributions are multiplied by an occlusion factor for
+ * low cloud (the horizon layer blocks the low sun that lights them).
+ *
  * All constants are initial tuning knobs the user calibrates by comparing
  * scores to real sunsets; they live here in one place.
  */
@@ -51,8 +54,13 @@ export function scoreSunset(c: CloudInputs): number {
   const midContrib = MID_W * c.mid * (1 - MID_DAMP * c.mid);
   const lowPenalty = LOW_PEN * c.low;
   const clearBonus = CLEAR_W * (1 - (c.high + c.mid + c.low) / 3);
+  // Occlusion: low cloud near the horizon blocks the low sun, so only a
+  // fraction of the high/mid color potential is actually lit. Linear +
+  // quadratic so a full low layer (l=1) cuts it to zero while a thin layer
+  // barely dims.
+  const occlusion = 1 - 0.5 * c.low - 0.5 * c.low * c.low;
 
-  const raw = clamp(highContrib + midContrib - lowPenalty + clearBonus, 0, 100);
+  const raw = clamp((highContrib + midContrib) * occlusion - lowPenalty + clearBonus, 0, 100);
 
   const humidityFactor = clamp(1 - HUM_SLOPE * (c.humidity - 0.5), HUM_MIN, HUM_MAX);
   const durationFactor = 1 + DUR_SLOPE * ((c.goldenMinutes - DUR_BASE) / DUR_BASE);

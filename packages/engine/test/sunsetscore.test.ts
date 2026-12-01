@@ -18,6 +18,14 @@ describe('scoreSunset', () => {
     expect(s).toBeLessThanOrEqual(30);
   });
 
+  it('thick low cloud occludes the sky: even with thick high cloud above, 0-30', () => {
+    // 50% low cloud blocks a fair chunk of the low sun — the colorful high
+    // cloud above is only partially lit, so this must stay dull. Without an
+    // occlusion term the formula rewarded the high cloud with ~46.
+    const s = scoreSunset({ high: 1, mid: 0.6, low: 0.5, humidity: 0.5, goldenMinutes: 30 });
+    expect(s).toBeLessThanOrEqual(30);
+  });
+
   it('high humidity lowers the score vs same cloud at 30% humidity', () => {
     const dry = scoreSunset({ high: 0.5, mid: 0.2, low: 0.1, humidity: 0.3, goldenMinutes: 30 });
     const wet = scoreSunset({ high: 0.5, mid: 0.2, low: 0.1, humidity: 0.9, goldenMinutes: 30 });

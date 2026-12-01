@@ -10,6 +10,9 @@ export interface LocalSunset {
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const SIX_HOURS_MS = 6 * 3_600_000;
+// Open-Meteo caps daily forecasts at ~7 days out; an 8-day window covers
+// today + 7, and each requested day anchors its own window (cached per day).
+const FORECAST_SPAN_DAYS = 8;
 
 const cache = makeCache<LocalSunset>(() => SIX_HOURS_MS);
 
@@ -29,6 +32,7 @@ interface OpenMeteoHourly {
   cloud_cover_high: number[];
   relativehumidity_2m: number[];
 }
+
 /**
  * Local sunset/sunrise quality score for one UTC day, from Open-Meteo
  * layered cloud + surface humidity + engine-computed golden-hour duration.
@@ -41,10 +45,11 @@ export async function getLocalSunset(day: string, lat: number, lon: number): Pro
   if (hit) return hit;
 
   try {
+    const end = new Date(`${day}T00:00:00Z`).getTime() + (FORECAST_SPAN_DAYS - 1) * 86_400_000;
     const url =
       `${FORECAST_URL}?latitude=${lat}&longitude=${lon}` +
       '&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,relativehumidity_2m' +
-      `&timezone=auto&forecast_days=1`;
+      `&timezone=auto&start_date=${day}&end_date=${new Date(end).toISOString().slice(0, 10)}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) {
       // do not cache provider errors: retry next request
@@ -73,32 +78,22 @@ function scoreDay(
   const date = new Date(`${day}T00:00:00Z`);
   const events = getSunEventTimes({ lat, lon }, date);
   const golden = getGoldenHourMinutes({ lat, lon }, date);
-  // timezone=auto → `time` values are local wall-clock; shift the UTC event
-  // time by the returned offset to pick the right hour slot.
-  const localHourOf = (t: Date) => new Date(t.getTime() + utcOffsetSeconds * 1000).getUTCHours();
-  const idxOf = (t: Date | null) =>
-    t
-      ? hourly.time.findIndex(s => {
-          // "YYYY-MM-DDTHH:MM" — compare the hour field
-          return s.length > 13 && Number(s.slice(11, 13)) === localHourOf(t) && s[13] === ':';
-        })
-      : -1;
-
-  const sunsetIdx = idxOf(events.sunset);
-  const sunriseIdx = idxOf(events.sunrise);
+  // timezone=auto → `time` values are local wall-clock "YYYY-MM-DDTHH:MM";
+  // shift the UTC event time by the returned offset and match local date+hour.
+  const localStamp = (t: Date): string => {
+    const local = new Date(t.getTime() + utcOffsetSeconds * 1000);
+    return `${local.toISOString().slice(0, 10)}T${String(local.getUTCHours()).padStart(2, '0')}`;
+  };
+  const idxOf = (t: Date | null) => (t ? hourly.time.findIndex(s => s.startsWith(localStamp(t))) : -1);
 
   return {
-    sunsetScore: sunsetScoreAt(hourly, sunsetIdx, golden.sunsetMin),
-    sunriseScore: sunsetScoreAt(hourly, sunriseIdx, golden.sunriseMin),
+    sunsetScore: scoreAt(hourly, idxOf(events.sunset), golden.sunsetMin),
+    sunriseScore: scoreAt(hourly, idxOf(events.sunrise), golden.sunriseMin),
     source: 'local',
   };
 }
 
-function sunsetScoreAt(
-  hourly: OpenMeteoHourly,
-  idx: number,
-  goldenMinutes: number | null,
-): number | null {
+function scoreAt(hourly: OpenMeteoHourly, idx: number, goldenMinutes: number | null): number | null {
   if (idx < 0 || goldenMinutes === null || !Number.isFinite(goldenMinutes)) return null;
   return scoreSunset({
     high: (hourly.cloud_cover_high[idx] ?? 0) / 100,

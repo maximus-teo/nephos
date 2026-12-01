@@ -13,6 +13,31 @@ function localTime(iso: string | null): string {
   return m ? m[2] : iso;
 }
 
+function scoreValue(
+  score: number | null,
+  source: SkyResponse['scoreSource'],
+  showKeyHint: boolean,
+) {
+  if (score === null) {
+    return (
+      <>
+        score unavailable
+        {source !== 'sunsethue' && showKeyHint && (
+          <span className="muted">
+            {' — '}add your SunsetHue key in <code>apps/api/.env</code>
+          </span>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="score">{score}</span>
+      <span className="muted">{source === 'sunsethue' ? ' SunsetHue' : ' local model'}</span>
+    </>
+  );
+}
+
 export function TodayCard({ sky }: { sky: SkyResponse }) {
   const noWeather = !sky.weatherAvailable || sky.tempMaxC === null;
   return (
@@ -48,26 +73,11 @@ export function TodayCard({ sky }: { sky: SkyResponse }) {
         </div>
         <div>
           <dt>Sunset score</dt>
-          <dd>
-            {sky.sunsetScore === null ? (
-              <>
-                score unavailable
-                {sky.scoreSource !== 'sunsethue' && (
-                  <span className="muted">
-                    {' — '}add your SunsetHue key in <code>apps/api/.env</code>
-                  </span>
-                )}
-              </>
-            ) : (
-              <>
-                <span className="score">{sky.sunsetScore}</span>
-                <span className="muted">
-                  {' '}
-                  {sky.scoreSource === 'sunsethue' ? 'SunsetHue' : 'local model'}
-                </span>
-              </>
-            )}
-          </dd>
+          <dd>{scoreValue(sky.sunsetScore, sky.scoreSource, !sky.sunsetHueConfigured)}</dd>
+        </div>
+        <div>
+          <dt>Sunrise score</dt>
+          <dd>{scoreValue(sky.sunriseScore, sky.scoreSource, !sky.sunsetHueConfigured)}</dd>
         </div>
       </dl>
     </section>
