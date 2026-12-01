@@ -1,15 +1,17 @@
 export interface SkyResponse {
-  date: string;
-  sunrise: string;
-  sunset: string;
-  tempMaxC: number;
-  tempMinC: number;
-  precipMm: number;
-  timezone: string;
-  aqi: number;
+  date: string | null;
+  sunrise: string | null;
+  sunset: string | null;
+  tempMaxC: number | null;
+  tempMinC: number | null;
+  precipMm: number | null;
+  timezone: string | null;
+  aqi: number | null;
   sunsetScore: number | null;
   sunriseScore: number | null;
   sunsetHueConfigured: boolean;
+  weatherAvailable: boolean;
+  aqiAvailable: boolean;
 }
 
 export interface MoonEventOut {

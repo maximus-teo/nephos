@@ -52,10 +52,14 @@ describe('API', () => {
     expect((await app.inject({ url: '/events?lat=90&lon=180' })).statusCode).toBe(200);
   });
 
-  it('GET /sky returns 502 JSON when a provider fails (mocked openmeteo down)', async () => {
+  it('GET /sky degrades to 200 with null weather when the forecast provider fails but AQI works', async () => {
     const res = await app.inject({ method: 'GET', url: '/sky?lat=52.23&lon=21' });
-    expect(res.statusCode).toBe(502);
-    expect(res.json().error).toBeTruthy();
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.tempMaxC).toBeNull();
+    expect(body.aqi).toBe(42);
+    expect(body.weatherAvailable).toBe(false);
+    expect(body.aqiAvailable).toBe(true);
   });
 
   it('GET /sky rejects bad params with 400', async () => {
