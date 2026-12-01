@@ -32,8 +32,8 @@ export function skyRoute(app: FastifyInstance): void {
       req.log.error({ weather: weatherRes.error, aqi: aqiRes.error }, 'all weather providers failed');
       return reply.status(502).send({ error: 'weather providers failed' });
     }
-    if (!weatherRes.ok) req.log.error(weatherRes.error, 'forecast provider failed');
-    if (!aqiRes.ok) req.log.error(aqiRes.error, 'air quality provider failed');
+    if (!weatherRes.ok) req.log.error({ msg: 'forecast provider failed', err: weatherRes.error });
+    if (!aqiRes.ok) req.log.error({ msg: 'air quality provider failed', err: aqiRes.error });
 
     return {
       date: weatherRes.ok ? weatherRes.value.date : null,
