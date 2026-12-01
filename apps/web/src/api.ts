@@ -1,3 +1,5 @@
+export type ScoreSource = 'sunsethue' | 'local' | 'unavailable';
+
 export interface SkyResponse {
   date: string | null;
   sunrise: string | null;
@@ -9,6 +11,7 @@ export interface SkyResponse {
   aqi: number | null;
   sunsetScore: number | null;
   sunriseScore: number | null;
+  scoreSource: ScoreSource;
   sunsetHueConfigured: boolean;
   weatherAvailable: boolean;
   aqiAvailable: boolean;
@@ -33,6 +36,7 @@ export interface SunsetScoreOut {
 export interface EventsResponse {
   events: MoonEventOut[];
   sunset: SunsetScoreOut[];
+  scoreSource: ScoreSource;
   sunsetHueConfigured: boolean;
   generatedAt: string;
 }

@@ -10,13 +10,8 @@ export interface LocalSunset {
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const SIX_HOURS_MS = 6 * 3_600_000;
-const HOUR_MS = 3_600_000;
 
 const cache = makeCache<LocalSunset>(() => SIX_HOURS_MS);
-
-function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;

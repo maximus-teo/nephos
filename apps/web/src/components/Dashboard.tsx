@@ -80,7 +80,7 @@ export function Dashboard({ lat, lon }: Props) {
 
       {state.events ? (
         <>
-          <SunsetStrip sunset={state.events.sunset} />
+          <SunsetStrip sunset={state.events.sunset} scoreSource={state.events.scoreSource} />
           <EventList events={state.events.events} />
         </>
       ) : (

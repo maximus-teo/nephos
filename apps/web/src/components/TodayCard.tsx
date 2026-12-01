@@ -52,14 +52,20 @@ export function TodayCard({ sky }: { sky: SkyResponse }) {
             {sky.sunsetScore === null ? (
               <>
                 score unavailable
-                {!sky.sunsetHueConfigured && (
+                {sky.scoreSource !== 'sunsethue' && (
                   <span className="muted">
                     {' — '}add your SunsetHue key in <code>apps/api/.env</code>
                   </span>
                 )}
               </>
             ) : (
-              <span className="score">{sky.sunsetScore}</span>
+              <>
+                <span className="score">{sky.sunsetScore}</span>
+                <span className="muted">
+                  {' '}
+                  {sky.scoreSource === 'sunsethue' ? 'SunsetHue' : 'local model'}
+                </span>
+              </>
             )}
           </dd>
         </div>

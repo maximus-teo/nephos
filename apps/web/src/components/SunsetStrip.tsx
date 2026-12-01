@@ -1,4 +1,8 @@
-import type { SunsetScoreOut } from '../api';
+import type { ScoreSource, SunsetScoreOut } from '../api';
+
+function sourceLabel(source: ScoreSource): string {
+  return source === 'sunsethue' ? 'SunsetHue' : 'local model';
+}
 
 function weekday(iso: string): string {
   return new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric' }).format(
@@ -6,11 +10,11 @@ function weekday(iso: string): string {
   );
 }
 
-export function SunsetStrip({ sunset }: { sunset: SunsetScoreOut[] }) {
+export function SunsetStrip({ sunset, scoreSource }: { sunset: SunsetScoreOut[]; scoreSource: ScoreSource }) {
   const days = sunset.slice(0, 7);
   return (
     <section className="card">
-      <h2>Next 7 days — sunset colors</h2>
+      <h2>Next 7 days — sunset colors ({sourceLabel(scoreSource)})</h2>
       <div className="strip">
         {days.map(d => (
           <div key={d.date} className="strip-cell">
