@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { getAllMoonEvents } from '@nephos/engine';
 import { getSunsetHue, sunsetHueConfigured, type SunsetScore } from '../lib/providers/sunsethue.js';
+import { getLocalSunset, type LocalSunset } from '../lib/providers/sunsetlocal.js';
 import { parseLocation } from './params.js';
 
 const DAY_MS = 86_400_000;
@@ -23,16 +24,37 @@ export function eventsRoute(app: FastifyInstance): void {
     const to = new Date(from.getTime() + days * DAY_MS);
     const events = getAllMoonEvents({ lat, lon }, from, to);
 
+    const sunsetHue = sunsetHueConfigured();
     const sunset: SunsetScore[] = [];
+    let localSource: LocalSunset['source'] = 'local';
     for (const day of nextDaysUtc(days)) {
       // sequential: gentle on the free-tier quota; cached after first hit
-      sunset.push(await getSunsetHue(day, lat, lon));
+      if (sunsetHue) {
+        sunset.push(await getSunsetHue(day, lat, lon));
+      } else {
+        const s = await getLocalSunset(day, lat, lon);
+        if (s.source === 'unavailable') localSource = 'unavailable';
+        sunset.push({
+          date: day,
+          sunsetScore: s.sunsetScore,
+          sunriseScore: s.sunriseScore,
+          sunsetTime: null,
+          sunriseTime: null,
+        });
+      }
     }
+
+    const scoreSource: 'sunsethue' | 'local' | 'unavailable' = sunsetHue
+      ? sunset.every(s => s.sunsetScore === null && s.sunriseScore === null)
+        ? 'unavailable'
+        : 'sunsethue'
+      : localSource;
 
     return {
       events,
       sunset,
-      sunsetHueConfigured: sunsetHueConfigured(),
+      scoreSource,
+      sunsetHueConfigured: sunsetHue,
       generatedAt: now.toISOString(),
     };
   });

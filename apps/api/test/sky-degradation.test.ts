@@ -7,6 +7,27 @@ vi.mock('../src/lib/providers/openmeteo.js', () => ({
   getAirQuality: (...a: unknown[]) => aqMock(...a),
 }));
 
+vi.mock('../src/lib/providers/sunsetlocal.js', () => ({
+  getLocalSunset: vi.fn(async () => ({ sunsetScore: null, sunriseScore: null, source: 'unavailable' as const })),
+  __resetLocalSunsetForTests: vi.fn(),
+}));
+
+vi.mock('../src/lib/providers/sunsethue.js', async () => {
+  const actual = await vi.importActual<typeof import('../src/lib/providers/sunsethue.js')>(
+    '../src/lib/providers/sunsethue.js',
+  );
+  return {
+    ...actual,
+    getSunsetHue: vi.fn(async () => ({
+      date: '2026-01-01',
+      sunsetScore: null,
+      sunriseScore: null,
+      sunsetTime: null,
+      sunriseTime: null,
+    })),
+  };
+});
+
 import { buildApp } from '../src/app';
 
 describe('/sky partial degradation', () => {

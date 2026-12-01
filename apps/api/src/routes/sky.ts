@@ -1,10 +1,32 @@
 import type { FastifyInstance } from 'fastify';
 import { getOpenMeteoDaily, getAirQuality } from '../lib/providers/openmeteo.js';
 import { getSunsetHue, sunsetHueConfigured } from '../lib/providers/sunsethue.js';
+import { getLocalSunset } from '../lib/providers/sunsetlocal.js';
 import { parseLocation } from './params.js';
 
 function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+type SunsetScores = { sunsetScore: number | null; sunriseScore: number | null };
+type ScoreSource = 'sunsethue' | 'local' | 'unavailable';
+
+/** Pick a score provider by key and normalize its result to scores + source. */
+async function fetchScores(day: string, lat: number, lon: number): Promise<SunsetScores & { scoreSource: ScoreSource }> {
+  if (sunsetHueConfigured()) {
+    const s = await getSunsetHue(day, lat, lon);
+    return {
+      sunsetScore: s.sunsetScore,
+      sunriseScore: s.sunriseScore,
+      scoreSource: s.sunsetScore === null && s.sunriseScore === null ? 'unavailable' : 'sunsethue',
+    };
+  }
+  const s = await getLocalSunset(day, lat, lon);
+  return {
+    sunsetScore: s.sunsetScore,
+    sunriseScore: s.sunriseScore,
+    scoreSource: s.source,
+  };
 }
 
 export function skyRoute(app: FastifyInstance): void {
@@ -25,7 +47,7 @@ export function skyRoute(app: FastifyInstance): void {
         ok: false as const,
         error: String(e),
       })),
-      getSunsetHue(todayUtc(), lat, lon),
+      fetchScores(todayUtc(), lat, lon),
     ]);
 
     if (!weatherRes.ok && !aqiRes.ok) {
@@ -46,6 +68,7 @@ export function skyRoute(app: FastifyInstance): void {
       aqi: aqiRes.ok ? aqiRes.value : null,
       sunsetScore: sunset.sunsetScore,
       sunriseScore: sunset.sunriseScore,
+      scoreSource: sunset.scoreSource,
       sunsetHueConfigured: sunsetHueConfigured(),
       weatherAvailable: weatherRes.ok,
       aqiAvailable: aqiRes.ok,

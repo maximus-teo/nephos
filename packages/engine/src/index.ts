@@ -4,7 +4,7 @@ export {
   type MoonEvent,
   type MoonEventType,
 } from './moon.js';
-export { getGoldenHourMinutes } from './goldenhour.js';
+export { getGoldenHourMinutes, getSunEventTimes } from './goldenhour.js';
 export {
   scoreSunset,
   LOCAL_SUNSET_CONSTANTS,

@@ -29,6 +29,25 @@ export function getGoldenHourMinutes(
   };
 }
 
+/**
+ * Horizon (0°) crossing times for sunrise/sunset on a given day, or null
+ * when the event does not occur that day (polar cases). Shares the search
+ * window of {@link getGoldenHourMinutes}.
+ */
+export function getSunEventTimes(
+  origin: GeoLocation,
+  date: Date,
+): { sunrise: Date | null; sunset: Date | null } {
+  const observer = new Observer(origin.lat, origin.lon, 0);
+  const dayStart = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const from = new AstroTime(dayStart);
+
+  return {
+    sunrise: crossTimes(observer, from, +1)?.horizon.date ?? null,
+    sunset: crossTimes(observer, from, -1)?.horizon.date ?? null,
+  };
+}
+
 /** Sun crossing (direction +1 rising, −1 setting) at 0° and −6°, or null. */
 function crossTimes(
   observer: Observer,
