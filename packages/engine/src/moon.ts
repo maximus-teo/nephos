@@ -23,7 +23,8 @@ export function getMoonPhases(origin: GeoLocation, from: Date, to: Date): MoonEv
   const fromJD = new AstroTime(from);
   const windowDays = 40;
 
-  for (const [targetLon, type] of [[0, 'full-moon'], [180, 'new-moon']] as const) {
+  // Library convention (see SearchMoonPhase docs): 0 = new moon, 180 = full moon.
+  for (const [targetLon, type] of [[0, 'new-moon'], [180, 'full-moon']] as const) {
     let cursor: AstroTime = fromJD;
     // Walk successive phases until we leave the window.
     for (let i = 0; i < 8; i++) {

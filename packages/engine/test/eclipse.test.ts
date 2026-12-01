@@ -48,11 +48,11 @@ describe('getAllMoonEvents', () => {
   });
 
   it('annotates supermoon on the closest full moon within the window', () => {
-    // real supermoon: full moon 2026-06-15 at 357 208 km
-    const events = getAllMoonEvents(loc, new Date('2026-06-01'), new Date('2026-07-01'));
+    // real supermoon: full moon 2026-12-24 at 356 729 km
+    const events = getAllMoonEvents(loc, new Date('2026-12-01'), new Date('2027-01-15'));
     const supermoons = events.filter(e => e.supermoon === true);
     expect(supermoons).toHaveLength(1);
-    expect(new Date(supermoons[0].at).toISOString()).toMatch(/^2026-06-15/);
+    expect(new Date(supermoons[0].at).toISOString()).toMatch(/^2026-12-24/);
     expect(supermoons[0].type).toBe('full-moon');
   });
 });

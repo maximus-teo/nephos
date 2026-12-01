@@ -20,10 +20,34 @@ function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+
+const RETRY_DELAY_MS = 800;
+
+/**
+ * Fetch JSON with a single retry for transient upstream failures. The
+ * Open-Meteo free tier intermittently returns 503 ("overloaded") or 429.
+ * 4xx responses are not retried. After a failed retry we throw so callers
+ * can map the error to a 502.
+ */
 async function fetchJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`openmeteo failed: HTTP ${res.status}`);
-  return (await res.json()) as unknown;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    let res: Response;
+    try {
+      res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    } catch (err) {
+      if (attempt > 1) throw err;
+      await sleep(RETRY_DELAY_MS);
+      continue;
+    }
+    if (res.ok) return (await res.json()) as unknown;
+    const retryable = res.status === 429 || res.status >= 500;
+    if (!retryable || attempt > 1) {
+      throw new Error(`openmeteo failed: HTTP ${res.status}`);
+    }
+    await sleep(RETRY_DELAY_MS);
+  }
+  throw new Error('openmeteo failed');
 }
 
 /** Today's daily forecast for the location, in the location's timezone. */
@@ -59,6 +83,12 @@ export async function getOpenMeteoDaily(lat: number, lon: number): Promise<OpenM
   };
   forecastCache.set(key, out);
   return out;
+}
+
+/** Test-only: clear both Open-Meteo caches between tests. */
+export function __resetOpenMeteoForTests(): void {
+  forecastCache.clear();
+  aqCache.clear();
 }
 
 /** Current US AQI for the location. */
