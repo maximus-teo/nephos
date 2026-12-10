@@ -3,33 +3,35 @@
 A minimalist, personal dashboard that answers **"what's worth looking up at
 in my sky?"** for your location.
 
-- **Today's card** — sunrise/sunset times, temp high/low, precipitation,
+- **Today's card** - sunrise/sunset times, temp high/low, precipitation,
   air quality (US AQI), and tonight's sunset color score (SunsetHue).
-- **Next 30 days** — moon phases, supermoons, and solar/lunar eclipses,
+- **Next 30 days** - moon phases, supermoons, and solar/lunar eclipses,
   computed by the open-source [`astronomy-engine`](https://github.com/cosinekitty/astronomy)
   library (no API needed).
-- **Next 7 days** — sunset color scores, so you can see which evening will be
+- **Next 7 days** - sunset color scores, so you can see which evening will be
   spectacular.
 
 ## Stack
 
 pnpm monorepo, TypeScript everywhere, Node 22.
 
-| Path               | What                                        |
-| ------------------ | ------------------------------------------- |
-| `packages/engine`  | Pure TS astronomy engine (moon phases, eclipses, supermoons), unit-tested |
-| `apps/api`         | Fastify server — `/sky` and `/events`, caches external APIs |
-| `apps/web`         | React + Vite SPA — geolocation gate + dashboard, responsive (mobile & desktop) |
+| Path              | What                                                                           |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `packages/engine` | Pure TS astronomy engine (moon phases, eclipses, supermoons), unit-tested      |
+| `apps/api`        | Fastify server - `/sky` and `/events`, caches external APIs                    |
+| `apps/web`        | React + Vite SPA - geolocation gate + dashboard, responsive (mobile & desktop) |
 
 ## Run it
 
 ```bash
+corepack enable
 pnpm install
+pnpm --filter @nephos/engine build
 
-# terminal 1 — API on :3001
+# terminal 1 - API on :3001
 pnpm --filter @nephos/api dev
 
-# terminal 2 — web on :5173 (proxies /api → :3001)
+# terminal 2 - web on :5173 (proxies /api → :3001)
 pnpm --filter @nephos/web dev
 ```
 
@@ -38,7 +40,7 @@ manually).
 
 ## SunsetHue API key
 
-SunsetHue requires a (free) API key. **Without it, the app works fully —
+SunsetHue requires a (free) API key. **Without it, the app works fully -
 sunset scores just show as "score unavailable".**
 
 To enable scores:
@@ -53,15 +55,15 @@ To enable scores:
 3. Restart the API (`pnpm --filter @nephos/api dev`).
 
 The key lives **only on the server**; the browser never sees it. The API
-caches responses per (date, rounded location) — 6 h for today/future dates,
-24 h for past — so the free-tier daily quota is never approached.
+caches responses per (date, rounded location) - 6 h for today/future dates,
+24 h for past - so the free-tier daily quota is never approached.
 
 ## Data sources
 
-- [`astronomy-engine`](https://www.npmjs.com/package/astronomy-engine) —
+- [`astronomy-engine`](https://www.npmjs.com/package/astronomy-engine) -
   moon phases, eclipses, distances (offline, no key).
-- [Open-Meteo](https://open-meteo.com) — daily forecast + air quality (no key).
-- [SunsetHue](https://sunsethue.com) — sunset/sunrise color predictions (free key).
+- [Open-Meteo](https://open-meteo.com) - daily forecast + air quality (no key).
+- [SunsetHue](https://sunsethue.com) - sunset/sunrise color predictions (free key).
 
 ## Tests
 
