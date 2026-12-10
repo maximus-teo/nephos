@@ -1,4 +1,5 @@
-import { makeCache } from '../cache.js';
+import { fileURLToPath } from 'node:url';
+import { makeFileCache } from '../fileCache.js';
 
 export interface GeocodeMatch {
   name: string;
@@ -11,7 +12,10 @@ export interface GeocodeMatch {
 const BASE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const THIRTY_DAYS_MS = 30 * 86_400_000;
 
-const cache = makeCache<GeocodeMatch[]>(() => THIRTY_DAYS_MS);
+const cache = makeFileCache<GeocodeMatch[]>(
+  () => THIRTY_DAYS_MS,
+  fileURLToPath(new URL('../../../data/geocode-cache.json', import.meta.url)),
+);
 
 interface GeocodeResponse {
   results?: Array<{

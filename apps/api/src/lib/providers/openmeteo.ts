@@ -1,4 +1,5 @@
-import { makeCache } from '../cache.js';
+import { fileURLToPath } from 'node:url';
+import { makeFileCache } from '../fileCache.js';
 
 export interface OpenMeteoDaily {
   date: string;
@@ -13,8 +14,14 @@ export interface OpenMeteoDaily {
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 const AQ_URL = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 
-const forecastCache = makeCache<OpenMeteoDaily>(() => 30 * 60_000);
-const aqCache = makeCache<number>(() => 30 * 60_000);
+const forecastCache = makeFileCache<OpenMeteoDaily>(
+  () => 30 * 60_000,
+  fileURLToPath(new URL('../../../data/openmeteo-forecast-cache.json', import.meta.url)),
+);
+const aqCache = makeFileCache<number>(
+  () => 30 * 60_000,
+  fileURLToPath(new URL('../../../data/openmeteo-aq-cache.json', import.meta.url)),
+);
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
