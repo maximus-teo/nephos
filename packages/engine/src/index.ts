@@ -21,5 +21,5 @@ export {
   MOON_MIN_ALTITUDE_DEG,
   MOON_MAX_SUN_DISTANCE_DEG,
 } from './daylightMoon.js';
-export { blueMoonIndices, harvestMoonIndices } from './naming.js';
+export { blueMoonIndices, harvestMoonIndices, solarSeasonLabel, harvestMoonLabel } from './naming.js';
 export { getAllMoonEvents, type AnyMoonEvent } from './all.js';

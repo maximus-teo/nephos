@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { blueMoonIndices, harvestMoonIndices, type MoonEvent } from '../src/naming';
+import { blueMoonIndices, harvestMoonIndices, solarSeasonLabel, harvestMoonLabel, type MoonEvent } from '../src/naming';
 
 const mk = (type: MoonEvent['type'], at: string, d = 385_000): MoonEvent => ({
   type,
@@ -49,5 +49,33 @@ describe('harvestMoonIndices', () => {
   it('ignores equinoxes when there are no full moons in the list', () => {
     const events: MoonEvent[] = [mk('new-moon', '2025-10-08T01:42:10Z')];
     expect(harvestMoonIndices(events, ['2025-09-22T18:19:16Z']).size).toBe(0);
+  });
+});
+
+describe('solarSeasonLabel', () => {
+  it('uses Northern-Hemisphere season names for lat >= 0', () => {
+    expect(solarSeasonLabel('vernal-equinox', 52.23)).toBe('Vernal equinox');
+    expect(solarSeasonLabel('summer-solstice', 52.23)).toBe('Summer solstice');
+    expect(solarSeasonLabel('autumnal-equinox', 52.23)).toBe('Autumnal equinox');
+    expect(solarSeasonLabel('winter-solstice', 52.23)).toBe('Winter solstice');
+  });
+
+  it('flips the season for lat < 0', () => {
+    expect(solarSeasonLabel('vernal-equinox', -41.28)).toBe('Autumnal equinox');
+    expect(solarSeasonLabel('summer-solstice', -41.28)).toBe('Winter solstice');
+    expect(solarSeasonLabel('autumnal-equinox', -41.28)).toBe('Vernal equinox');
+    expect(solarSeasonLabel('winter-solstice', -41.28)).toBe('Summer solstice');
+  });
+
+  it('keeps the canonical (northern) names at the equator', () => {
+    expect(solarSeasonLabel('summer-solstice', 0)).toBe('Summer solstice');
+  });
+});
+
+describe('harvestMoonLabel', () => {
+  it('uses the harvest-moon tradition in the north, spring framing in the south', () => {
+    expect(harvestMoonLabel(52.23)).toBe('Harvest moon (full moon)');
+    expect(harvestMoonLabel(0)).toBe('Harvest moon (full moon)');
+    expect(harvestMoonLabel(-33.87)).toBe('Spring full moon (harvest moon)');
   });
 });
