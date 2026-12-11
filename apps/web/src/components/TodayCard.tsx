@@ -1,4 +1,5 @@
 import type { SkyResponse } from "../api";
+import { zoneAbbreviation } from "../time";
 
 function aqiLabel(aqi: number): string {
   if (aqi <= 50) return "good";
@@ -17,7 +18,10 @@ export function TodayCard({ sky }: { sky: SkyResponse }) {
   const noWeather = !sky.weatherAvailable || sky.tempMaxC === null;
   return (
     <section className="card">
-      <h2>Today</h2>
+      <h2>
+        Today
+        <span className="muted">({zoneAbbreviation(sky.timezone)})</span>
+      </h2>
       {noWeather && (
         <p className="muted">
           Weather unavailable right now - retrying on reload.

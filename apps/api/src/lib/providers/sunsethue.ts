@@ -51,6 +51,12 @@ interface SunsetHueEventResponse {
   data?: SunsetHueEventData | null;
 }
 
+/** 0..100 percentage score, or null when the event (or its quality) is missing. */
+function score(event: SunsetHueEventData | null): number | null {
+  if (event === null || event.quality === null || event.quality === undefined) return null;
+  return Math.round(event.quality * 100);
+}
+
 /**
  * Sunset/sunrise color prediction for one UTC date. Resolves (never rejects)
  * with null scores when the key is missing or the provider fails.
@@ -91,8 +97,8 @@ export async function getSunsetHue(day: string, lat: number, lon: number): Promi
 
   const out: SunsetScore = {
     date: day,
-    sunsetScore: sunset === null ? null : Math.round(sunset.quality * 100),
-    sunriseScore: sunrise === null ? null : Math.round(sunrise.quality * 100),
+    sunsetScore: score(sunset),
+    sunriseScore: score(sunrise),
     sunsetTime: sunset?.time ?? null,
     sunriseTime: sunrise?.time ?? null,
   };

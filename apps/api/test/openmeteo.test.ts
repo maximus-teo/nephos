@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { getOpenMeteoDaily, getAirQuality, __resetOpenMeteoForTests } from '../src/lib/providers/openmeteo.js';
+import { getOpenMeteoDaily, getAirQuality, getLocationTimezone, __resetOpenMeteoForTests } from '../src/lib/providers/openmeteo.js';
 
 const dailyBody = {
   timezone: 'Europe/Warsaw',
@@ -61,5 +61,32 @@ describe('openmeteo provider', () => {
     );
     await expect(getOpenMeteoDaily(52.23, 21)).rejects.toThrow('openmeteo failed: HTTP 400');
     expect(calls).toBe(1);
+  });
+
+  it('resolves the IANA timezone and caches the lookup', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        calls++;
+        return new Response(JSON.stringify({ timezone: 'Europe/Warsaw' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }),
+    );
+    expect(await getLocationTimezone(52.23, 21)).toBe('Europe/Warsaw');
+    expect(await getLocationTimezone(52.23, 21)).toBe('Europe/Warsaw');
+    expect(calls).toBe(1);
+  });
+
+  it('throws when the response carries no timezone', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } }),
+      ),
+    );
+    await expect(getLocationTimezone(52.23, 21)).rejects.toThrow('no timezone');
   });
 });

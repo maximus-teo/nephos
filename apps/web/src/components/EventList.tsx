@@ -1,8 +1,18 @@
 import type { MoonEventOut } from "../api";
+import { formatInZone, zoneAbbreviation } from "../time";
 
 const LABELS: Record<string, string> = {
   "full-moon": "Full moon",
   "new-moon": "New moon",
+  "first-quarter": "First quarter",
+  "last-quarter": "Last quarter",
+  "perigee": "Perigee (Moon closest to Earth)",
+  "apogee": "Apogee (Moon farthest from Earth)",
+  "vernal-equinox": "Vernal equinox",
+  "summer-solstice": "Summer solstice",
+  "autumnal-equinox": "Autumnal equinox",
+  "winter-solstice": "Winter solstice",
+  "meteor-shower": "Meteor shower peak",
   "solar-total": "Total solar eclipse",
   "solar-annular": "Annular solar eclipse",
   "solar-partial": "Partial solar eclipse",
@@ -13,25 +23,35 @@ const LABELS: Record<string, string> = {
 
 function label(e: MoonEventOut): string {
   if (e.supermoon) return "Supermoon (full moon)";
+  if (e.micromoon) return "Micromoon (full moon)";
+  if (e.type === "full-moon") {
+    if (e.harvestMoon) return "Harvest moon (full moon)";
+    if (e.blueMoon) return "Blue moon (full moon)";
+  }
+  if (e.type === "meteor-shower") return `${e.name} meteor shower (peak)`;
   return LABELS[e.type] ?? e.type;
 }
 
-function localDateTime(iso: string): string {
-  const d = new Date(iso);
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(d);
+function localDateTime(iso: string, timeZone: string | null, dateOnly = false): string {
+  return formatInZone(iso, timeZone, dateOnly);
 }
 
-export function EventList({ events }: { events: MoonEventOut[] }) {
+export function EventList({
+  events,
+  timezone,
+}: {
+  events: MoonEventOut[];
+  timezone: string | null;
+}) {
   return (
     <section className="card wide">
-      <h2>Next 30 days - moon &amp; eclipses</h2>
+      <h2>Next 30 days - moon, sun &amp; sky events</h2>
+      <p className="muted">
+        Times in the city's local time ({zoneAbbreviation(timezone)})
+        {timezone === null && " - timezone unavailable, showing UTC"}
+      </p>
       {events.length === 0 ? (
-        <p className="muted">No notable moon events in the next 30 days.</p>
+        <p className="muted">No notable events in the next 30 days.</p>
       ) : (
         <ul className="events">
           {events.map((e) => (
@@ -40,7 +60,9 @@ export function EventList({ events }: { events: MoonEventOut[] }) {
               className={e.visible === false ? "dimmed" : undefined}
             >
               <span className="event-label">{label(e)}</span>
-              <span className="event-when">{localDateTime(e.at)}</span>
+              <span className="event-when">
+                {localDateTime(e.at, timezone, e.type === "meteor-shower")}
+              </span>
               {typeof e.distanceKm === "number" && (
                 <span className="muted event-dist">
                   {Math.round(e.distanceKm).toLocaleString()} km

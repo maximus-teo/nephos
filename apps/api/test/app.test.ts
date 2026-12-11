@@ -1,10 +1,15 @@
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
+
+const openMeteoMocks = vi.hoisted(() => ({
+  getLocationTimezone: vi.fn(async () => 'Europe/Warsaw'),
+}));
 
 vi.mock('../src/lib/providers/openmeteo.js', () => ({
   getOpenMeteoDaily: vi.fn(async () => {
     throw new Error('openmeteo down');
   }),
   getAirQuality: vi.fn(async () => 42),
+  getLocationTimezone: openMeteoMocks.getLocationTimezone,
 }));
 
 import { buildApp } from '../src/app';
@@ -17,8 +22,12 @@ describe('API', () => {
     await app.ready();
   });
   afterAll(async () => app.close());
+  beforeEach(() => {
+    openMeteoMocks.getLocationTimezone.mockClear();
+    openMeteoMocks.getLocationTimezone.mockResolvedValue('Europe/Warsaw');
+  });
 
-  it('GET /events returns engine events + sunset array; keyless → null scores, 200', async () => {
+  it('GET /events returns engine events + sunset array + city timezone; keyless → null scores, 200', async () => {
     delete process.env.SUNSETHUE_API_KEY;
     const res = await app.inject({ method: 'GET', url: '/events?lat=52.23&lon=21&days=7' });
     expect(res.statusCode).toBe(200);
@@ -32,6 +41,16 @@ describe('API', () => {
     expect(body.sunset).toHaveLength(3);
     for (const s of body.sunset) expect(s.sunsetScore).toBeNull();
     expect(body.sunsetHueConfigured).toBe(false);
+    expect(body.timezone).toBe('Europe/Warsaw');
+  });
+
+  it('GET /events degrades to timezone:null (still 200) when the timezone lookup fails', async () => {
+    openMeteoMocks.getLocationTimezone.mockRejectedValueOnce(new Error('tz down'));
+    const res = await app.inject({ method: 'GET', url: '/events?lat=52.23&lon=21&days=7' });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.timezone).toBeNull();
+    expect(Array.isArray(body.events)).toBe(true);
   });
 
   it('GET /events rejects lat=99, lon=abc, days=999, days=x with 400', async () => {

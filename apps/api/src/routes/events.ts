@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { getAllMoonEvents } from '@nephos/engine';
+import { getLocationTimezone } from '../lib/providers/openmeteo.js';
 import { getSunsetHue, sunsetHueConfigured, type SunsetScore } from '../lib/providers/sunsethue.js';
 import { parseLocation } from './params.js';
 
@@ -26,6 +27,17 @@ export function eventsRoute(app: FastifyInstance): void {
     const to = new Date(from.getTime() + days * DAY_MS);
     const events = getAllMoonEvents({ lat, lon }, from, to);
 
+    // IANA zone of the chosen location, so the UI can render event times
+    // in that city's local time (DST-aware) instead of the viewer's.
+    // Lookup failure degrades to null (UI falls back to UTC) and never
+    // takes the locally-computed events down with it.
+    let timezone: string | null = null;
+    try {
+      timezone = await getLocationTimezone(lat, lon);
+    } catch (err) {
+      req.log.error({ err: String(err) }, 'timezone lookup failed');
+    }
+
     const sunset: SunsetScore[] = [];
     for (const day of nextDaysUtc(Math.min(days, SUNSET_DAYS_CAP))) {
       // sequential: gentle on the free-tier quota; cached after first hit
@@ -35,6 +47,7 @@ export function eventsRoute(app: FastifyInstance): void {
     return {
       events,
       sunset,
+      timezone,
       sunsetHueConfigured: sunsetHueConfigured(),
       generatedAt: now.toISOString(),
     };

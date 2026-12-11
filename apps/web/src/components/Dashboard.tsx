@@ -81,7 +81,7 @@ export function Dashboard({ lat, lon }: Props) {
       {state.events ? (
         <>
           <SunsetStrip sunset={state.events.sunset} />
-          <EventList events={state.events.events} />
+          <EventList events={state.events.events} timezone={state.events.timezone} />
         </>
       ) : (
         <section className="card wide">

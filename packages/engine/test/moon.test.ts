@@ -22,6 +22,23 @@ describe('getMoonPhases', () => {
     expect(new Date(nm[0].at).toISOString()).toMatch(/^2026-12-09/);
   });
 
+  it('finds the 2025-01-06 first quarter and 2025-01-21 last quarter', () => {
+    const events = getMoonPhases(loc, new Date('2025-01-01'), new Date('2025-02-01'));
+    const fq = events.filter(e => e.type === 'first-quarter');
+    const lq = events.filter(e => e.type === 'last-quarter');
+    expect(fq).toHaveLength(1);
+    expect(Math.abs(Date.parse(fq[0].at) - Date.parse('2025-01-06T23:56:51Z'))).toBeLessThan(30 * 60_000);
+    expect(lq).toHaveLength(1);
+    expect(Math.abs(Date.parse(lq[0].at) - Date.parse('2025-01-21T20:31:26Z'))).toBeLessThan(30 * 60_000);
+  });
+
+  it('covers a full year: 12 of each phase type', () => {
+    const events = getMoonPhases(loc, new Date('2025-01-01'), new Date('2025-12-31'));
+    for (const type of ['new-moon', 'first-quarter', 'full-moon', 'last-quarter'] as const) {
+      expect(events.filter(e => e.type === type).length).toBeGreaterThanOrEqual(12);
+    }
+  });
+
   it('returns events sorted ascending by at', () => {
     const events = getMoonPhases(loc, new Date('2026-11-01'), new Date('2027-04-01'));
     const times = events.map(e => new Date(e.at).getTime());

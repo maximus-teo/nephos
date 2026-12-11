@@ -19,6 +19,10 @@ export interface MoonEventOut {
   at: string;
   distanceKm?: number;
   supermoon?: boolean;
+  micromoon?: boolean;
+  blueMoon?: boolean;
+  harvestMoon?: boolean;
+  name?: string;
   visible?: boolean;
 }
 
@@ -33,6 +37,8 @@ export interface SunsetScoreOut {
 export interface EventsResponse {
   events: MoonEventOut[];
   sunset: SunsetScoreOut[];
+  /** IANA zone of the chosen location (e.g. "Europe/Warsaw"), or null when unavailable */
+  timezone: string | null;
   sunsetHueConfigured: boolean;
   generatedAt: string;
 }

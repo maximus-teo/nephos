@@ -23,6 +23,14 @@ const aqCache = makeFileCache<number>(
   fileURLToPath(new URL('../../../data/openmeteo-aq-cache.json', import.meta.url)),
 );
 
+const THIRTY_DAYS_MS = 30 * 86_400_000;
+
+const tzCache = makeFileCache<string>(
+  // Timezone boundaries effectively never change; cache for a month.
+  () => THIRTY_DAYS_MS,
+  fileURLToPath(new URL('../../../data/openmeteo-timezone-cache.json', import.meta.url)),
+);
+
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
 }
@@ -92,10 +100,29 @@ export async function getOpenMeteoDaily(lat: number, lon: number): Promise<OpenM
   return out;
 }
 
-/** Test-only: clear both Open-Meteo caches between tests. */
+/** Test-only: clear all Open-Meteo caches between tests. */
 export function __resetOpenMeteoForTests(): void {
   forecastCache.clear();
   aqCache.clear();
+  tzCache.clear();
+}
+
+/**
+ * IANA timezone (e.g. "Europe/Warsaw") of the location, via a minimal
+ * Open-Meteo forecast call (no variables requested). Cached for 30 days.
+ */
+export async function getLocationTimezone(lat: number, lon: number): Promise<string> {
+  const key = `tz:${round2(lat)},${round2(lon)}`;
+  const hit = tzCache.get(key);
+  if (hit) return hit;
+
+  const url = `${FORECAST_URL}?latitude=${lat}&longitude=${lon}&timezone=auto`;
+  const data = (await fetchJson(url)) as { timezone?: string };
+  if (typeof data.timezone !== 'string' || !data.timezone) {
+    throw new Error('openmeteo failed: no timezone in response');
+  }
+  tzCache.set(key, data.timezone);
+  return data.timezone;
 }
 
 /** Current US AQI for the location. */

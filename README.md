@@ -5,8 +5,9 @@ in my sky?"** for your location.
 
 - **Today's card** - sunrise/sunset times, temp high/low, precipitation,
   air quality (US AQI), and tonight's sunset color score (SunsetHue).
-- **Next 30 days** - moon phases, supermoons, and solar/lunar eclipses,
-  computed by the open-source [`astronomy-engine`](https://github.com/cosinekitty/astronomy)
+- **Next 30 days** - moon phases, supermoons/micromoons, blue & harvest moons,
+  perigees/apogees, equinoxes & solstices, meteor shower peaks, and solar/lunar
+  eclipses, computed by the open-source [`astronomy-engine`](https://github.com/cosinekitty/astronomy)
   library (no API needed).
 - **Next 7 days** - sunset color scores, so you can see which evening will be
   spectacular.
@@ -17,7 +18,7 @@ pnpm monorepo, TypeScript everywhere, Node 22.
 
 | Path              | What                                                                           |
 | ----------------- | ------------------------------------------------------------------------------ |
-| `packages/engine` | Pure TS astronomy engine (moon phases, eclipses, supermoons), unit-tested      |
+| `packages/engine` | Pure TS astronomy engine (phases, eclipses, supermoons, seasons, meteors), unit-tested |
 | `apps/api`        | Fastify server - `/sky` and `/events`, caches external APIs                    |
 | `apps/web`        | React + Vite SPA - geolocation gate + dashboard, responsive (mobile & desktop) |
 
