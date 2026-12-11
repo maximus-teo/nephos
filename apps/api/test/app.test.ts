@@ -28,7 +28,8 @@ describe('API', () => {
       expect(typeof e.at).toBe('string');
       expect(new Date(e.at).toString()).not.toBe('Invalid Date');
     }
-    expect(body.sunset).toHaveLength(7);
+    // `days` drives moon events, but SunsetHue calls are capped at 3 days
+    expect(body.sunset).toHaveLength(3);
     for (const s of body.sunset) expect(s.sunsetScore).toBeNull();
     expect(body.sunsetHueConfigured).toBe(false);
   });

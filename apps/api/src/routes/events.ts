@@ -4,6 +4,9 @@ import { getSunsetHue, sunsetHueConfigured, type SunsetScore } from '../lib/prov
 import { parseLocation } from './params.js';
 
 const DAY_MS = 86_400_000;
+// SunsetHue only forecasts ~3 days ahead and the UI shows 3: cap the
+// provider calls regardless of `days` (which still drives moon events).
+const SUNSET_DAYS_CAP = 3;
 
 function nextDaysUtc(count: number): string[] {
   const start = Date.now() - (Date.now() % DAY_MS); // start of today, UTC
@@ -24,7 +27,7 @@ export function eventsRoute(app: FastifyInstance): void {
     const events = getAllMoonEvents({ lat, lon }, from, to);
 
     const sunset: SunsetScore[] = [];
-    for (const day of nextDaysUtc(days)) {
+    for (const day of nextDaysUtc(Math.min(days, SUNSET_DAYS_CAP))) {
       // sequential: gentle on the free-tier quota; cached after first hit
       sunset.push(await getSunsetHue(day, lat, lon));
     }
