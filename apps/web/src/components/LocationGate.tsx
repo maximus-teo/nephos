@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchGeocode, type GeoLocation, type GeocodeResult } from "../api";
 
 interface Props {
-  onLocation: (loc: GeoLocation) => void;
+  onLocation: (loc: GeoLocation & { name?: string }) => void;
 }
 
 type SearchState =
@@ -51,7 +51,7 @@ export function LocationGate({ onLocation }: Props) {
 
   return (
     <div className="card gate">
-      <h1>Nephos</h1>
+      <h1>nephos</h1>
       <p className="tagline">what's worth looking up at</p>
 
       {status === "asking" ? (
@@ -87,7 +87,9 @@ export function LocationGate({ onLocation }: Props) {
                 {search.results.map((r, i) => (
                   <li key={`${r.lat},${r.lon},${i}`}>
                     <button
-                      onClick={() => onLocation({ lat: r.lat, lon: r.lon })}
+                      onClick={() =>
+                        onLocation({ lat: r.lat, lon: r.lon, name: r.name })
+                      }
                     >
                       {label(r)}
                     </button>

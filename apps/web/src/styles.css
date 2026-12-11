@@ -1,4 +1,4 @@
-/* Nephos - single plain stylesheet, deliberately minimal and easy to restyle. */
+/* nephos - single plain stylesheet, deliberately minimal and easy to restyle. */
 
 * {
   box-sizing: border-box;
@@ -28,6 +28,17 @@ body {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+}
+
+.header-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.header-city {
+  color: #9aa3bd;
+  font-size: 1.05rem;
 }
 
 h1 {
@@ -184,6 +195,11 @@ button:disabled {
   background: #0b1020;
   border-radius: 10px;
   padding: 8px 10px;
+}
+
+.strip-moon {
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .events {

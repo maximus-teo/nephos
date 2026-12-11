@@ -34,9 +34,20 @@ export interface SunsetScoreOut {
   sunriseTime: string | null;
 }
 
+export interface DaylightMoonOut {
+  date: string;
+  from: string;
+  to: string;
+  moonAltDeg: number;
+  sunDistanceDeg: number;
+  illumFraction: number;
+}
+
 export interface EventsResponse {
   events: MoonEventOut[];
   sunset: SunsetScoreOut[];
+  /** Windows when both Sun and Moon are up for the location */
+  daylightMoon: DaylightMoonOut[];
   /** IANA zone of the chosen location (e.g. "Europe/Warsaw"), or null when unavailable */
   timezone: string | null;
   sunsetHueConfigured: boolean;

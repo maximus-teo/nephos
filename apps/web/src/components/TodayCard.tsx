@@ -19,8 +19,7 @@ export function TodayCard({ sky }: { sky: SkyResponse }) {
   return (
     <section className="card">
       <h2>
-        Today
-        <span className="muted">({zoneAbbreviation(sky.timezone)})</span>
+        Today <span className="muted">({zoneAbbreviation(sky.timezone)})</span>
       </h2>
       {noWeather && (
         <p className="muted">
@@ -54,23 +53,7 @@ export function TodayCard({ sky }: { sky: SkyResponse }) {
             {sky.aqi === null ? "-" : `${sky.aqi} (${aqiLabel(sky.aqi)})`}
           </dd>
         </div>
-        <div>
-          <dt>Sunset score</dt>
-          <dd>
-            {sky.sunsetScore === null ? (
-              <>
-                score unavailable
-                {!sky.sunsetHueConfigured && (
-                  <span className="muted">
-                    {" - "}add your SunsetHue key in <code>apps/api/.env</code>
-                  </span>
-                )}
-              </>
-            ) : (
-              <span className="score">{sky.sunsetScore}</span>
-            )}
-          </dd>
-        </div>
+        <div></div>
       </dl>
     </section>
   );

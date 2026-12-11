@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { getAllMoonEvents } from '@nephos/engine';
+import { getAllMoonEvents, getDaylightMoon } from '@nephos/engine';
 import { getLocationTimezone } from '../lib/providers/openmeteo.js';
 import { getSunsetHue, sunsetHueConfigured, type SunsetScore } from '../lib/providers/sunsethue.js';
 import { parseLocation } from './params.js';
@@ -38,6 +38,15 @@ export function eventsRoute(app: FastifyInstance): void {
       req.log.error({ err: String(err) }, 'timezone lookup failed');
     }
 
+    // When both Sun and Moon are up together (intervals, not points).
+    // Computed locally like the events; a failure degrades to an empty list.
+    let daylightMoon: ReturnType<typeof getDaylightMoon> = [];
+    try {
+      daylightMoon = getDaylightMoon({ lat, lon }, from, to);
+    } catch (err) {
+      req.log.error({ err: String(err) }, 'daylight moon computation failed');
+    }
+
     const sunset: SunsetScore[] = [];
     for (const day of nextDaysUtc(Math.min(days, SUNSET_DAYS_CAP))) {
       // sequential: gentle on the free-tier quota; cached after first hit
@@ -47,6 +56,7 @@ export function eventsRoute(app: FastifyInstance): void {
     return {
       events,
       sunset,
+      daylightMoon,
       timezone,
       sunsetHueConfigured: sunsetHueConfigured(),
       generatedAt: now.toISOString(),

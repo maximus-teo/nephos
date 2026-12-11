@@ -46,3 +46,17 @@ export function formatInZone(
     );
   }
 }
+
+/** "HH:MM" wall-clock time of an ISO instant in the given IANA zone (UTC fallback). */
+export function timeInZone(iso: string, timeZone: string | null): string {
+  const tz = timeZone ?? "UTC";
+  const fmt = (zone: string) =>
+    new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(
+      new Date(iso),
+    );
+  try {
+    return fmt(tz);
+  } catch {
+    return fmt("UTC");
+  }
+}

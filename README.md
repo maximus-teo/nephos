@@ -1,4 +1,4 @@
-# Nephos
+# nephos
 
 A minimalist, personal dashboard that answers **"what's worth looking up at
 in my sky?"** for your location.
@@ -9,6 +9,8 @@ in my sky?"** for your location.
   perigees/apogees, equinoxes & solstices, meteor shower peaks, and solar/lunar
   eclipses, computed by the open-source [`astronomy-engine`](https://github.com/cosinekitty/astronomy)
   library (no API needed).
+- **Moon in daylight** - the windows each day when both the Sun and the Moon
+  are up for your location (Moon >= 5° high and out of the Sun's glare).
 - **Next 3 days** - sunrise/sunset color scores, so you can see which evening will be
   spectacular.
 

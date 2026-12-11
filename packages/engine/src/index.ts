@@ -14,5 +14,12 @@ export { getEclipses, type EclipseEvent, type EclipseType } from './eclipse.js';
 export { getSolarEvents, type SolarEvent, type SolarEventType } from './solar.js';
 export { getPerigeeApogee, type PerigeeApogeeEvent, type PerigeeApogeeType } from './perigee.js';
 export { getMeteorShowers, type MeteorShowerEvent } from './meteor.js';
+export {
+  getDaylightMoon,
+  type DaylightMoonWindow,
+  angleDiffDeg,
+  MOON_MIN_ALTITUDE_DEG,
+  MOON_MAX_SUN_DISTANCE_DEG,
+} from './daylightMoon.js';
 export { blueMoonIndices, harvestMoonIndices } from './naming.js';
 export { getAllMoonEvents, type AnyMoonEvent } from './all.js';

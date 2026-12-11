@@ -42,6 +42,12 @@ describe('API', () => {
     for (const s of body.sunset) expect(s.sunsetScore).toBeNull();
     expect(body.sunsetHueConfigured).toBe(false);
     expect(body.timezone).toBe('Europe/Warsaw');
+    expect(Array.isArray(body.daylightMoon)).toBe(true);
+    for (const w of body.daylightMoon) {
+      expect(typeof w.date).toBe('string');
+      expect(new Date(w.from).toString()).not.toBe('Invalid Date');
+      expect(Date.parse(w.to)).toBeGreaterThan(Date.parse(w.from));
+    }
   });
 
   it('GET /events degrades to timezone:null (still 200) when the timezone lookup fails', async () => {

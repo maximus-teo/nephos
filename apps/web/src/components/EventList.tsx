@@ -6,8 +6,8 @@ const LABELS: Record<string, string> = {
   "new-moon": "New moon",
   "first-quarter": "First quarter",
   "last-quarter": "Last quarter",
-  "perigee": "Perigee (Moon closest to Earth)",
-  "apogee": "Apogee (Moon farthest from Earth)",
+  perigee: "Perigee (Moon closest to Earth)",
+  apogee: "Apogee (Moon farthest from Earth)",
   "vernal-equinox": "Vernal equinox",
   "summer-solstice": "Summer solstice",
   "autumnal-equinox": "Autumnal equinox",
@@ -32,7 +32,11 @@ function label(e: MoonEventOut): string {
   return LABELS[e.type] ?? e.type;
 }
 
-function localDateTime(iso: string, timeZone: string | null, dateOnly = false): string {
+function localDateTime(
+  iso: string,
+  timeZone: string | null,
+  dateOnly = false,
+): string {
   return formatInZone(iso, timeZone, dateOnly);
 }
 
@@ -47,8 +51,9 @@ export function EventList({
     <section className="card wide">
       <h2>Next 30 days - moon, sun &amp; sky events</h2>
       <p className="muted">
-        Times in the city's local time ({zoneAbbreviation(timezone)})
-        {timezone === null && " - timezone unavailable, showing UTC"}
+        {timezone === null
+          ? "Timezone unavailable, showing UTC"
+          : `In local time (${zoneAbbreviation(timezone)})`}
       </p>
       {events.length === 0 ? (
         <p className="muted">No notable events in the next 30 days.</p>
