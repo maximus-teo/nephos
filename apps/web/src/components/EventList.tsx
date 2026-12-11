@@ -1,4 +1,5 @@
 import type { MoonEventOut } from "../api";
+import { solarSeasonLabel, harvestMoonLabel } from "@nephos/engine";
 import { formatInZone, zoneAbbreviation } from "../time";
 
 const LABELS: Record<string, string> = {
@@ -8,10 +9,6 @@ const LABELS: Record<string, string> = {
   "last-quarter": "Last quarter",
   perigee: "Perigee (Moon closest to Earth)",
   apogee: "Apogee (Moon farthest from Earth)",
-  "vernal-equinox": "Vernal equinox",
-  "summer-solstice": "Summer solstice",
-  "autumnal-equinox": "Autumnal equinox",
-  "winter-solstice": "Winter solstice",
   "meteor-shower": "Meteor shower peak",
   "solar-total": "Total solar eclipse",
   "solar-annular": "Annular solar eclipse",
@@ -21,14 +18,22 @@ const LABELS: Record<string, string> = {
   "lunar-penumbral": "Penumbral lunar eclipse",
 };
 
-function label(e: MoonEventOut): string {
+function label(e: MoonEventOut, lat: number): string {
   if (e.supermoon) return "Supermoon (full moon)";
   if (e.micromoon) return "Micromoon (full moon)";
   if (e.type === "full-moon") {
-    if (e.harvestMoon) return "Harvest moon (full moon)";
+    if (e.harvestMoon) return harvestMoonLabel(lat);
     if (e.blueMoon) return "Blue moon (full moon)";
   }
   if (e.type === "meteor-shower") return `${e.name} meteor shower (peak)`;
+  if (
+    e.type === "vernal-equinox" ||
+    e.type === "summer-solstice" ||
+    e.type === "autumnal-equinox" ||
+    e.type === "winter-solstice"
+  ) {
+    return solarSeasonLabel(e.type, lat);
+  }
   return LABELS[e.type] ?? e.type;
 }
 
@@ -43,9 +48,11 @@ function localDateTime(
 export function EventList({
   events,
   timezone,
+  lat,
 }: {
   events: MoonEventOut[];
   timezone: string | null;
+  lat: number;
 }) {
   return (
     <section className="card wide">
@@ -64,7 +71,7 @@ export function EventList({
               key={e.at}
               className={e.visible === false ? "dimmed" : undefined}
             >
-              <span className="event-label">{label(e)}</span>
+              <span className="event-label">{label(e, lat)}</span>
               <span className="event-when">
                 {localDateTime(e.at, timezone, e.type === "meteor-shower")}
               </span>

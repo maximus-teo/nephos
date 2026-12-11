@@ -85,7 +85,7 @@ export function Dashboard({ lat, lon }: Props) {
             daylightMoon={state.events.daylightMoon}
             timezone={state.events.timezone}
           />
-          <EventList events={state.events.events} timezone={state.events.timezone} />
+          <EventList events={state.events.events} timezone={state.events.timezone} lat={lat} />
         </>
       ) : (
         <section className="card wide">
