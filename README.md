@@ -9,18 +9,18 @@ in my sky?"** for your location.
   perigees/apogees, equinoxes & solstices, meteor shower peaks, and solar/lunar
   eclipses, computed by the open-source [`astronomy-engine`](https://github.com/cosinekitty/astronomy)
   library (no API needed).
-- **Next 7 days** - sunset color scores, so you can see which evening will be
+- **Next 3 days** - sunrise/sunset color scores, so you can see which evening will be
   spectacular.
 
 ## Stack
 
 pnpm monorepo, TypeScript everywhere, Node 22.
 
-| Path              | What                                                                           |
-| ----------------- | ------------------------------------------------------------------------------ |
+| Path              | What                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------- |
 | `packages/engine` | Pure TS astronomy engine (phases, eclipses, supermoons, seasons, meteors), unit-tested |
-| `apps/api`        | Fastify server - `/sky` and `/events`, caches external APIs                    |
-| `apps/web`        | React + Vite SPA - geolocation gate + dashboard, responsive (mobile & desktop) |
+| `apps/api`        | Fastify server - `/sky` and `/events`, caches external APIs                            |
+| `apps/web`        | React + Vite SPA - geolocation gate + dashboard, responsive (mobile & desktop)         |
 
 ## Run it
 
